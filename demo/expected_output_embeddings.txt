@@ -1,0 +1,35 @@
+device: cpu
+parsing the simulated vocabulary corpus (400 sentences)
+
+==== Vocab Pool Stat ====
+Total syntax groups: 13
+Min candidates per group: 1
+Groups with <10 words: 8
+
+
+sentence: The old farmer opened the window .
+  parse (POS / relation): DET/det ADJ/amod NOUN/nsubj VERB/root DET/det NOUN/dobj PUNCT/punct
+  10 syntax-matched variants kept, tree correlation 1.00-1.00; first three:
+    The tall letter heard the doctor .
+    The happy artist built the artist .
+    The cold song opened the teacher .
+
+sentence: A child visited the quiet garden slowly .
+  parse (POS / relation): DET/det NOUN/nsubj VERB/root DET/det ADJ/amod NOUN/dobj ADV/advmod PUNCT/punct
+  10 syntax-matched variants kept, tree correlation 1.00-1.00; first three:
+    A window followed the strange child quickly .
+    A mountain heard the cold mountain quietly .
+    A teacher opened the tall window carefully .
+
+sentence: The teacher carefully painted a boat .
+  parse (POS / relation): DET/det NOUN/nsubj ADV/advmod VERB/root DET/det NOUN/dobj PUNCT/punct
+  10 syntax-matched variants kept, tree correlation 1.00-1.00; first three:
+    The garden slowly painted a song .
+    The child slowly cleaned a farmer .
+    The farmer quietly heard a lamp .
+
+lexical (layer 0): 22 words x 1280 dims; syntactic part carries 85% of the embedding's squared norm on average
+
+compositional (layer 36): 22 words x 1280 dims; syntactic part carries 65% of the embedding's squared norm on average
+
+saved demo/output/demo_embeddings.npz: words, sentence, X_*, Xbar_*, syntax_* (= Xbar), semantic_* (= X - Xbar)
