@@ -16,6 +16,8 @@
 # simulated demo data (no patient data) and its expected output
 !demo/data/demo_dataset.npz
 !demo/expected_output*.txt
+!demo/expected_figures/
+!demo/expected_figures/*.png
 
 # never track, even if code-like
 BackUp_pre_rerun_*/

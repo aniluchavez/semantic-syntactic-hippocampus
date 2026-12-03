@@ -51,7 +51,8 @@ a representational geometry with each embedding space.
 **Operating system.** Tested on Linux (Red Hat Enterprise Linux 9.7). The embedding scripts were
 originally run on macOS (Apple Silicon). Other operating systems have not been tested.
 
-**Hardware.** The demo runs on a standard CPU with under 2 GB of RAM. The full analyses were run
+**Hardware.** Demo A runs on a standard CPU with under 2 GB of RAM. Demo B (GPT-2 large) needs
+about 9 GB of RAM. The full analyses were run
 on a computing cluster: the Poisson encoding models use a GPU when one is available (PyTorch CUDA)
 and otherwise run on the CPU, more slowly.
 
@@ -68,9 +69,11 @@ and otherwise run on the CPU, more slowly.
 | torch | 2.10.0 |
 | h5py | 3.16.0 |
 | matplotlib | 3.10.8 |
+| seaborn | 0.13.2 |
+| matplotlib-venn | 1.1.2 |
 
 The full pipeline also uses statsmodels 0.14.6, Hugging Face Transformers 5.5.4 (GPT-2-large),
-spaCy 3.8.14, benepar 0.2.0, SuPar 1.1.4, wordfreq 3.1.1, seaborn 0.13.2 and matplotlib-venn 1.1.2.
+spaCy 3.8.14, benepar 0.2.0, SuPar 1.1.4 and wordfreq 3.1.1.
 
 ## Installation guide
 
@@ -98,49 +101,61 @@ There are two demos. Both use **simulated** inputs only, so no patient or stimul
 
 | Demo | What it shows | Run time (CPU) |
 |---|---|---|
-| A. Analyses (`demo/run_demo.py`) | Encoding, interaction test and RSA on simulated neurons with known ground truth | ~40 s |
+| A. Analyses and figures (`demo/run_demo.py`, `demo/make_demo_figures.py`) | Encoding, interaction test, PAIRS, RSA and purification check on simulated neurons with known ground truth, plotted with the paper's own figure scripts | ~2.5 min |
 | B. Embeddings (`demo/embedding_demo.py`) | How the semantic and syntactic embeddings are made from text | ~20 s after models are downloaded |
 
-### A. Analyses on simulated neurons
+### A. Analyses and figures on simulated neurons
 
 The analysis demo uses the same functions as the real analyses, on a **simulated** dataset in
 [`demo/data/demo_dataset.npz`](demo/data):
 
-- 1,200 words with durations
-- lexical and compositional semantic and syntactic embeddings (32 dimensions each), generated from
-  hidden "meaning" and "structure" factors
-- 40 simulated neurons whose ground truth is known: 10 tuned to meaning, 10 to structure, 10 to
-  the interaction of meaning and structure, and 10 untuned
+- 1,500 words with durations and word properties: part of speech and syntactic tree depth (driven by
+  hidden "structure" factors), word frequency and a word vector (driven by hidden "meaning" factors)
+- embeddings in the same roles as the real ones (64 dimensions): X (full), X̄ (syntactic) and
+  X − X̄ (semantic), at a clean "compositional" level and a noisier "lexical" level
+- 200 simulated neurons whose tuning is known: 30 tuned to meaning, 30 to structure, 50 to both,
+  30 to the interaction of meaning and structure, and 60 untuned
 
 **Run it** from the repository root:
 
 ```
-python3 demo/make_demo_data.py   # optional: regenerates demo/data/demo_dataset.npz (fixed seed)
-python3 demo/run_demo.py
+python3 demo/make_demo_data.py      # optional: regenerates demo/data/demo_dataset.npz (fixed seed)
+python3 demo/run_demo.py            # analyses; saves results in the real analyses' file formats
+python3 demo/make_demo_figures.py   # figures, made by the paper's own figure scripts
 ```
 
 **What it runs.**
 
-1. **Poisson ridge encoding with duration control** (`ConvoData/run_podcast_poisson_encoding.py`):
-   which neurons encode each embedding, tested against a circular-shift null.
-2. **Semantic × syntactic interaction test** (`ConvoData/ridge_encoding_core.run_ols_three_models`):
-   whether interaction terms explain firing beyond the main effects (nested F-test, adjusted R²).
-3. **Representational similarity analysis** (`ConvoData/run_podcast_rsa.run_rsa`): correlation
-   between the embedding and neural dissimilarity matrices as neurons are added, with a shuffle null.
+| Step | Code | Figure |
+|---|---|---|
+| Poisson ridge encoding with duration control, circular-shift null | `ConvoData/run_podcast_poisson_encoding.py` | encoding pies and Venn diagrams (`make_podcast_encoding_figure_vennscale.py`) |
+| Semantic × syntactic interaction test: main, interaction-only and full OLS models | `ConvoData/ridge_encoding_core.run_ols_three_models` | adjusted R² by model (`make_adj_r2_swarm_podcast_semBox_tightzoom.py`), coefficient magnitudes (`make_beta_magnitude_bars_dots.py`) |
+| Mixed selectivity (PAIRS) on the full-model coefficients | `ConvoData/pairs_analysis.pairs_test` | `make_pairs_summary_figure.py` |
+| RSA vs number of neurons, shuffle null | `ConvoData/run_podcast_rsa.run_rsa` | `make_podcast_rsa_4panel.py` |
+| Purification check: decoding word properties from X and X̄ | `batch04_figure3_test_s1_fullX_and_Xbar_layer36.py` | same script |
 
-**Expected output.** The full printed output is in
-[`demo/expected_output.txt`](demo/expected_output.txt), and a summary table is written to
-`demo/output/demo_summary.csv`. In brief:
+**Expected output.** The printed output is in [`demo/expected_output.txt`](demo/expected_output.txt)
+and the figures are in [`demo/expected_figures/`](demo/expected_figures). Your run writes
+`demo/output/demo_summary.csv`, the results in `demo/output/results/` and the figures in
+`demo/output/figures/`. Every demo figure is labelled "SIMULATED DATA". In brief:
 
 | Analysis | Expected result |
 |---|---|
-| Encoding | Neurons tuned to meaning are mostly detected by the semantic embeddings and those tuned to structure by the syntactic embeddings, with more detected at the compositional than the lexical level (e.g. compositional semantic: 8 of 10 meaning neurons; compositional syntax: 7 of 10 structure neurons) |
-| Interaction | Interactions are significant in exactly the 10 interaction neurons and in none of the other 30, at both levels |
+| Encoding | Meaning-tuned neurons are mostly found by the semantic embedding (compositional: 25 of 30) and structure-tuned neurons by the syntactic embedding (27 of 30), with more neurons at the compositional than the lexical level and overlap from the 50 mixed neurons |
+| Interaction | Interactions are significant in all 30 interaction neurons at both levels, and the full model has higher adjusted R² than the main-effects model (paired t-test, p < 0.001) |
+| PAIRS | Tuning angles cluster around balanced mixing (PAIRS p < 0.001) |
 | RSA | Embedding–neural correlations are above the shuffle null and grow with the number of neurons |
+| Purification | Part of speech and tree depth are decodable from both X and X̄; word frequency and word vectors only from X |
 
-**Expected run time:** about 40 seconds on a standard CPU (measured: 38–42 s on an Intel Xeon Gold
-6348, no GPU). The demo uses reduced settings (10 PCs, 40 circular shifts, fewer RSA repeats); the
-real analyses use the defaults in each script.
+Untuned neurons pass the encoding test at about 9% (21 of 240 tests) rather than the nominal 5%,
+because the demo uses only 40 circular shifts. Some neurons tuned to both meaning and structure also
+show interactions in the OLS test (7–8 of 50), because firing rates are an exponential function of
+the combined drive, which is itself multiplicative.
+
+**Expected run time:** about 2.5 minutes on a standard CPU (measured: 155 s for the analyses and
+7 s for the figures, Intel Xeon Gold 6348, no GPU, in a clean virtual environment). The demo uses
+reduced settings (10 PCs, 40 circular shifts, fewer RSA repeats); the real analyses use the
+defaults in each script.
 
 ### B. Semantic and syntactic embeddings from text
 
