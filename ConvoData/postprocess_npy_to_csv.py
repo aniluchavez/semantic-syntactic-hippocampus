@@ -1,5 +1,5 @@
 """
-Port of ../batch02_get_csv.ipynb + ../batch03_get_emb.m to the per-patient
+Port of ../get_semantic_syntactic_embeddings/batch02_get_csv.ipynb + ../get_semantic_syntactic_embeddings/batch03_get_emb.m to the per-patient
 outputs of run_convo_semantic_syntax_embeddings.py.
 
 For each patient under ConvoDATAS/SemSynEmbeds/{pid}/:

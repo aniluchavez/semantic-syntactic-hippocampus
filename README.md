@@ -140,7 +140,7 @@ python3 demo/make_demo_figures.py   # figures, made by the paper's own figure sc
 | Semantic × syntactic interaction test: main, interaction-only and full OLS models | `ConvoData/ridge_encoding_core.run_ols_three_models` | adjusted R² by model (`make_adj_r2_swarm_podcast_semBox_tightzoom.py`), coefficient magnitudes (`make_beta_magnitude_bars_dots.py`) |
 | Mixed selectivity (PAIRS) on the full-model coefficients | `ConvoData/pairs_analysis.pairs_test` | `make_pairs_summary_figure.py` |
 | RSA vs number of neurons, shuffle null | `ConvoData/run_podcast_rsa.run_rsa` | `make_podcast_rsa_4panel.py` |
-| Purification check: decoding word properties from X and X̄ | `batch04_figure3_test_s1_fullX_and_Xbar_layer36.py` | same script |
+| Purification check: decoding word properties from X and X̄ | `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py` | same script |
 
 **Expected output.** The printed output is in [`demo/expected_output.txt`](demo/expected_output.txt)
 and the figures are in [`demo/expected_figures/`](demo/expected_figures). Your run writes
@@ -239,8 +239,8 @@ unless noted. The `.sbatch` files hold the exact commands used on the cluster.
 
 | Result | Scripts (in order) | Figure script |
 |---|---|---|
-| Semantic and syntactic embeddings, podcast | `batch01_podcast_no_benepar.py` (repository root), then CSV conversion and X − X̄ (Section 1); all layers: `embed_podcast_all_layers.py` | `6_figures/make_fig2A_decomposition.py` |
-| Embedding validation (purification check) | `batch04_figure3_test_s1_fullX_and_Xbar_layer36.py` (root), `purification_check_layers.py` | same scripts |
+| Semantic and syntactic embeddings, podcast | `get_semantic_syntactic_embeddings/batch01_podcast_no_benepar.py`, then CSV conversion and X − X̄ (Section 1); all layers: `embed_podcast_all_layers.py` | `6_figures/make_fig2A_decomposition.py` |
+| Embedding validation (purification check) | `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`, `purification_check_layers.py` | same scripts |
 | Encoding proportions, podcast (lexical and compositional) | `run_podcast_poisson_encoding.py --variant durint --emb {semantic,syntax}:{0,36}` (`rerun_podcast_poisson_durint.sbatch`); Gaussian version: `run_gaussian_durint.py --dataset podcast --emb {semantic,syntax}:{0,36}` | `make_encoding_figures_durint.py` |
 | Encoding, conversation and Jabberwocky | `run_convo_jabber_poisson.py` (`run_convo_jabber_poisson.sbatch`) | `make_encoding_figures_durint.py` |
 | Semantic × syntactic interactions | `run_podcast_encoding_interaction_ols.py`, `run_podcast_interaction_ols_tvalues.py`, `beta_null_permtest_podcast.py`; conversation: `run_convo_encoding_interaction_ols.py` | `make_adj_r2_swarm_podcast*.py`, `make_beta_magnitude_bars*.py`, `make_sankey_m2_m3_tvalues.py` |
@@ -275,9 +275,7 @@ spikes ──► word-locked windows ──► firing rates / spike counts ─�
 
 | Path | What it holds |
 |---|---|
-| `batch01_*.py`, `batch02_get_csv.ipynb`, `batch03_get_emb.m` | Podcast embedding pipeline (original scripts) |
-| `batch04_figure3_test_s1_fullX_and_Xbar_layer36.{py,m}` | Purification check, Caucheteux et al. (2021) Fig. 3 |
-| `build_podcast_fasttext_vectors.py` | fastText word vectors for the decoding target |
+| `get_semantic_syntactic_embeddings/` | **Scripts used to get the semantic and syntactic embeddings** (podcast), run in order: `batch01_*.py` (parse, syntax-matched variants, GPT-2-large activations), `batch02_get_csv.ipynb` (to CSV), `batch03_get_emb.m` (semantic = X − X̄), then the check that the embeddings separate syntax from meaning: `batch04_figure3_test_s1_fullX_and_Xbar_layer36.{py,m}` (Caucheteux et al. 2021, Fig. 3) with `build_podcast_fasttext_vectors.py` (its word-vector target) |
 | `ConvoData/` | All main analyses (Python): embeddings for conversation and Jabberwocky, rates and counts, encoding, interactions, RSA, PAIRS, word/non-word, figure scripts |
 | `ConvoData/ridge_encoding_core.py` | Shared core: ridge encoding, OLS three-model interaction test, CV R² |
 | `ConvoData/*.sbatch`, `*.sh` | SLURM job scripts for the cluster runs |
@@ -303,7 +301,7 @@ each variant.
 
 | Script | Stimulus |
 |---|---|
-| `batch01_semantic_syntax5_gpt2large.py`, `batch01_podcast_no_benepar.py` | Podcast |
+| `get_semantic_syntactic_embeddings/batch01_semantic_syntax5_gpt2large.py`, `get_semantic_syntactic_embeddings/batch01_podcast_no_benepar.py` | Podcast |
 | `ConvoData/run_convo_semantic_syntax_embeddings.py` | Conversation transcripts (per patient) |
 | `ConvoData/run_jabberwocky_embeddings.py`, `run_jabberwocky_fcfd_hybrid.py`, `run_yfx_hybrid_embedding.py`, `rerun_jabberwocky_corrected.py`, `align_jabberwocky_podcast.py` | Jabberwocky (canonical stimulus, patient-specific hybrids, corrected tags) |
 | `ConvoData/embed_podcast_all_layers.py` | Podcast embeddings at every layer (0–36) for the layer sweep |
@@ -332,7 +330,7 @@ and syntactic tree depth should be decodable from both the original and the synt
 Word frequency and fastText word vectors should be decodable from the original but much less from
 the syntactic embedding.
 
-- `batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`: layer 36.
+- `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`: layer 36.
 - `ConvoData/purification_check_layers.py`: any layer.
 
 ## 4. Single-neuron encoding

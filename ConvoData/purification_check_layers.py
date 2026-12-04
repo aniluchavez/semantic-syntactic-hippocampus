@@ -17,7 +17,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 ROOT = "/scratch/aniluchavez/semantic_syntactic_emb_project_for_Chavez"
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "get_semantic_syntactic_embeddings"))
 import batch04_figure3_test_s1_fullX_and_Xbar_layer36 as B
 
 OUT = os.path.join(ROOT, "PurificationCheck")

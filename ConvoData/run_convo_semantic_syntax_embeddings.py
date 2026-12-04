@@ -1,5 +1,5 @@
 """
-Port of ../batch01_semantic_syntax5_gpt2large.py to real conversation transcripts
+Port of ../get_semantic_syntactic_embeddings/batch01_semantic_syntax5_gpt2large.py to real conversation transcripts
 in /scratch/aniluchavez/ConvoDATAS.
 
 Differences from the original narrative-sentence version:

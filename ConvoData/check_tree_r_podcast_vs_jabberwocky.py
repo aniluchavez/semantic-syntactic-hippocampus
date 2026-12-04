@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = "/scratch/aniluchavez/semantic_syntactic_emb_project_for_Chavez"
-sys.path.insert(0, PROJECT_ROOT)
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "get_semantic_syntactic_embeddings"))
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "ConvoData"))
 
 import batch01_podcast_no_benepar as podcast_mod

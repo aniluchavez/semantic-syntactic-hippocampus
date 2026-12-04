@@ -1,6 +1,6 @@
 """
 Constituency-parse complexity metrics for the ConvoDATAS semantic/syntax
-embeddings — the benepar-dependent half of ../batch01_semantic_syntax5_gpt2large.py
+embeddings — the benepar-dependent half of ../get_semantic_syntactic_embeddings/batch01_semantic_syntax5_gpt2large.py
 that couldn't run in the gpt2_embed env (transformers-version conflict; see
 ConvoData/run_convo_semantic_syntax_embeddings.py docstring).
 

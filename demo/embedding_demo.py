@@ -26,7 +26,7 @@ import argparse
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, os.path.join(HERE, "..", "get_semantic_syntactic_embeddings"))
 import batch01_podcast_no_benepar as emb    # noqa: E402
 
 # --- simulated text ------------------------------------------------------------------------

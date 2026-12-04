@@ -26,7 +26,7 @@ import matplotlib.figure
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(ROOT, "ConvoData"))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "get_semantic_syntactic_embeddings"))
 
 DATA = os.path.join(HERE, "data", "demo_dataset.npz")
 RES = os.path.join(HERE, "output", "results")
