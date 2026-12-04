@@ -26,3 +26,6 @@ __pycache__/
 .ipynb_checkpoints/
 ._*
 ConvoData/logs/
+
+# electrode-location figure (patient electrode coordinates): kept local, not published
+figure1_glass_brain/

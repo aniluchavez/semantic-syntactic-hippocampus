@@ -283,7 +283,6 @@ spikes ──► word-locked windows ──► firing rates / spike counts ─�
 | `ConvoData/*.sbatch`, `*.sh` | SLURM job scripts for the cluster runs |
 | `1_ANALYSES_encoding_ridge/`, `1_ANALYSES_RSA/` | Original MATLAB versions of encoding and RSA (superseded by the Python ports in `ConvoData/`) |
 | `6_figures/` | Schematic and stimulus figure scripts |
-| `figure1_glass_brain/` | Electrode-location glass-brain figure |
 | `tools/` | Repository utilities (notebook output stripping) |
 
 All reported analyses were run in Python. The MATLAB scripts are kept for reference.
@@ -428,7 +427,6 @@ text (TrueType fonts) to a figures folder.
 - **RSA:** scaling panels (`make_*_rsa_4panel.py`).
 - **PSTHs:** `make_*_psth*.py`.
 - **Schematics:** `6_figures/`.
-- **Electrode locations:** `figure1_glass_brain/`.
 
 ---
 
