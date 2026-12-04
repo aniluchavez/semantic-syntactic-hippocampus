@@ -208,6 +208,30 @@ directly, as in `demo/run_demo.py`, or through the full scripts in `ConvoData/`.
 read inputs from absolute paths set near the top of each file (`PROJECT_ROOT`, `ROOT`, `CSV_DIR`);
 edit those to point to your data.
 
+### Choosing the regression model
+
+Several encoding models are provided. All regress each neuron's response on the top principal
+components (PCs) of one embedding (default 100 PCs) with ridge (L2) penalties, and all test
+significance against nulls that shift or shuffle the neural data relative to the embedding.
+
+| Option | Response | Model | Command |
+|---|---|---|---|
+| **Poisson, duration interaction ("durint")**, main model in the manuscript | spike counts from 80 ms after word onset to 80 ms after word offset | log μ = b0 + PC·b + c·dur + (PC × dur)·g | `run_podcast_poisson_encoding.py --variant durint --emb semantic:36` (add `--log_dur` for log duration) |
+| Poisson, duration as a predictor | same counts | log μ = b0 + PC·b + c·dur | `--variant durpred` |
+| Poisson, duration as an offset | same counts | log μ = b0 + PC·b + log(dur) | `--variant duroffset` |
+| Poisson, fixed window, no duration term | counts 80–330 ms after onset | log μ = b0 + PC·b | `--variant fixed` |
+| **Gaussian, duration interaction** | firing rates | rate = b0 + PC·b + c·log(dur) + (PC × log dur)·g | `run_gaussian_durint.py --dataset {podcast,convo,jabber} --emb syntax:0` |
+| Gaussian, no duration control (original) | firing rates | rate = b0 + PC·b | `run_podcast_ridge_encoding.py`, `run_all_ridge_encoding.py`, `run_jabberwocky_ridge_encoding.py` |
+| Conversation and Jabberwocky, Poisson | spike counts | durint, or fixed 250 / 500 ms windows | `run_convo_jabber_poisson.py --dataset {convo,jabber} --analysis {durint,fixed250,fixed500} --emb semantic:0` (`--cond {listen,self,other}` for conversation) |
+| Semantic × syntactic interactions (OLS) | firing rates | main effects (top 3 semantic and 3 syntactic PCs), interactions only (their 9 products), or both | `run_podcast_encoding_interaction_ols.py --nPC_int 3` |
+
+`--emb` takes `type:layer`, where type is `semantic` (X − X̄) or `syntax` (X̄), and the layer is 0
+(lexical) or 36 (compositional) for GPT-2 large. Embedding file paths are set in each script
+(`EMB_FILES` in `run_podcast_poisson_encoding.py`). The durint models are the recommended
+default because firing over longer words is otherwise confounded with the embedding. The Poisson
+version models the counts directly. The Gaussian version models firing rates and runs on a CPU. To use these models on new data from Python, call `run_podcast_poisson_encoding.evaluate`
+or `ridge_encoding_core.run_ols_three_models` directly, as `demo/run_demo.py` does.
+
 ### Reproducing the results in the manuscript
 
 Patient data are not public, so these steps need the original data files. Run from `ConvoData/`
