@@ -1,1 +1,7 @@
+*.py filter=redacttask
+*.m filter=redacttask
+*.md filter=redacttask
+*.sh filter=redacttask
+*.sbatch filter=redacttask
+*.txt filter=redacttask
 *.ipynb filter=stripoutputs
