@@ -443,6 +443,10 @@ matrices, conversation transcripts, stimulus text, embeddings, result files, fig
 stay out of the repository. Conversation transcripts contain protected health information and must
 never be added.
 
+Recording-session numbers are redacted in the published code: patient and session labels appear as
+`PTYXX_task###`. Replace `###` with your own session identifiers (or edit the patient lists near
+the top of each script) to run the conversation and Jabberwocky scripts on your data.
+
 ## Notebook outputs
 
 Notebook outputs are stripped automatically at commit time by `tools/strip_ipynb_outputs.py`, so no
