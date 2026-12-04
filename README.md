@@ -116,6 +116,14 @@ The analysis demo uses the same functions as the real analyses, on a **simulated
 - 200 simulated neurons whose tuning is known: 30 tuned to meaning, 30 to structure, 50 to both,
   30 to the interaction of meaning and structure, and 60 untuned
 
+> **The demo data are made up and are not a model of the recordings.** The words are rows of
+> random numbers with no text, and the neurons are drawn from a random number generator. The
+> tuning strengths, the proportions of each neuron type and the lower signal at the "lexical" level
+> were chosen so the demo runs quickly and has a known answer, not fitted to the patient data. The
+> demo's numbers (for example how many neurons encode each embedding) are therefore much larger than,
+> and should not be compared with, those in the manuscript. The demo shows that the code runs,
+> produces the figures and recovers known tuning. It is not evidence for the paper's results.
+
 **Run it** from the repository root:
 
 ```
@@ -137,7 +145,8 @@ python3 demo/make_demo_figures.py   # figures, made by the paper's own figure sc
 **Expected output.** The printed output is in [`demo/expected_output.txt`](demo/expected_output.txt)
 and the figures are in [`demo/expected_figures/`](demo/expected_figures). Your run writes
 `demo/output/demo_summary.csv`, the results in `demo/output/results/` and the figures in
-`demo/output/figures/`. Every demo figure is labelled "SIMULATED DATA". In brief:
+`demo/output/figures/`. Every demo figure is labelled "SIMULATED DATA". The figures use the same
+layout as the manuscript figures, but their values come from the simulated data. In brief:
 
 | Analysis | Expected result |
 |---|---|
