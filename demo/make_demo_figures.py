@@ -2,12 +2,12 @@
 Recreates the manuscript's main figure panels from the SIMULATED demo results, by calling the
 project's own figure scripts with their input and output paths pointed at the demo files:
 
-  purification check (X vs X-bar decoding)  batch04_figure3_test_s1_fullX_and_Xbar_layer36.py
-  encoding pies + Venn diagrams             ConvoData/make_podcast_encoding_figure_vennscale.py
-  adjusted R^2 by model                     ConvoData/make_adj_r2_swarm_podcast_semBox_tightzoom.py
-  standardized beta magnitudes              ConvoData/make_beta_magnitude_bars_dots.py
-  PAIRS mixed-selectivity test              ConvoData/make_pairs_summary_figure.py
-  RSA vs number of neurons                  ConvoData/make_podcast_rsa_4panel.py
+  purification check (X vs X-bar decoding)  get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py
+  encoding pies + Venn diagrams             ConvoData/figures/make_podcast_encoding_figure_vennscale.py
+  adjusted R^2 by model                     ConvoData/figures/make_adj_r2_swarm_podcast_semBox_tightzoom.py
+  standardized beta magnitudes              ConvoData/figures/make_beta_magnitude_bars_dots.py
+  PAIRS mixed-selectivity test              ConvoData/figures/make_pairs_summary_figure.py
+  RSA vs number of neurons                  ConvoData/figures/make_podcast_rsa_4panel.py
 
 Every figure title is prefixed "SIMULATED DATA" so demo figures cannot be mistaken for results.
 
@@ -26,6 +26,7 @@ import matplotlib.figure
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(ROOT, "ConvoData"))
+import convo_paths  # noqa: F401,E402  (ConvoData code folders)
 sys.path.insert(0, os.path.join(ROOT, "get_semantic_syntactic_embeddings"))
 
 DATA = os.path.join(HERE, "data", "demo_dataset.npz")

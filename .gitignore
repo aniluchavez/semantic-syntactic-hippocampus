@@ -29,3 +29,31 @@ ConvoData/logs/
 
 # electrode-location figure (patient electrode coordinates): kept local, not published
 figure1_glass_brain/
+
+# superseded figure variants and one-off helpers: kept locally, not published
+ConvoData/cluster_jobs/durint_handoff_watcher.sh
+ConvoData/figures/make_adj_r2_swarm_convo.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanCI_tightzoom.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanCI_tightzoom_strip.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanCI_zoom.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanSEM.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanSEM_subset.py
+ConvoData/figures/make_adj_r2_swarm_convo_meanSEM_zoom.py
+ConvoData/figures/make_adj_r2_swarm_convo_semBox_tightzoom_strip.py
+ConvoData/figures/make_adj_r2_swarm_convo_violin.py
+ConvoData/figures/make_adj_r2_swarm_convo_violin_meanSEM.py
+ConvoData/figures/make_adj_r2_swarm_podcast.py
+ConvoData/figures/make_adj_r2_swarm_podcast_boxstrip.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanCI_tightzoom.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanCI_tightzoom_strip.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanCI_zoom.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanCI_zoom_ownaxes.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanSEM.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanSEM_subset.py
+ConvoData/figures/make_adj_r2_swarm_podcast_meanSEM_zoom.py
+ConvoData/figures/make_adj_r2_swarm_podcast_semBox_tightzoom_strip.py
+ConvoData/figures/make_adj_r2_swarm_podcast_semboxstrip.py
+ConvoData/figures/make_adj_r2_swarm_podcast_violin.py
+ConvoData/figures/make_adj_r2_swarm_podcast_violin_meanSEM.py
+ConvoData/cluster_jobs/submit_convo_when_ready.sh
+ConvoData/word_nonword/why_yfk_differs.py

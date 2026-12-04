@@ -1,6 +1,6 @@
 """
 Runs the project's main analyses on the simulated demo dataset (make_demo_data.py), using the
-same functions as the real analyses in ConvoData/:
+same functions as the real analyses in ConvoData/ (encoding/, common/, rsa/):
 
   1. Poisson ridge encoding with duration control ("durint"; run_podcast_poisson_encoding.py):
      nested cross-validation, circular-shift null. Per neuron and embedding: encodes or not.
@@ -30,6 +30,7 @@ from scipy.stats import wilcoxon, ttest_rel
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "ConvoData"))
+import convo_paths  # noqa: F401,E402  (ConvoData code folders)
 
 import ridge_encoding_core as rec                     # noqa: E402
 import run_podcast_poisson_encoding as pois           # noqa: E402

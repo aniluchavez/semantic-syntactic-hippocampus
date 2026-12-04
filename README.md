@@ -136,10 +136,10 @@ python3 demo/make_demo_figures.py   # figures, made by the paper's own figure sc
 
 | Step | Code | Figure |
 |---|---|---|
-| Poisson ridge encoding with duration control, circular-shift null | `ConvoData/run_podcast_poisson_encoding.py` | encoding pies and Venn diagrams (`make_podcast_encoding_figure_vennscale.py`) |
-| Semantic × syntactic interaction test: main, interaction-only and full OLS models | `ConvoData/ridge_encoding_core.run_ols_three_models` | adjusted R² by model (`make_adj_r2_swarm_podcast_semBox_tightzoom.py`), coefficient magnitudes (`make_beta_magnitude_bars_dots.py`) |
-| Mixed selectivity (PAIRS) on the full-model coefficients | `ConvoData/pairs_analysis.pairs_test` | `make_pairs_summary_figure.py` |
-| RSA vs number of neurons, shuffle null | `ConvoData/run_podcast_rsa.run_rsa` | `make_podcast_rsa_4panel.py` |
+| Poisson ridge encoding with duration control, circular-shift null | `ConvoData/encoding/run_podcast_poisson_encoding.py` | encoding pies and Venn diagrams (`figures/make_podcast_encoding_figure_vennscale.py`) |
+| Semantic × syntactic interaction test: main, interaction-only and full OLS models | `ConvoData/ridge_encoding_core.run_ols_three_models` | adjusted R² by model (`figures/make_adj_r2_swarm_podcast_semBox_tightzoom.py`), coefficient magnitudes (`figures/make_beta_magnitude_bars_dots.py`) |
+| Mixed selectivity (PAIRS) on the full-model coefficients | `ConvoData/pairs_analysis.pairs_test` | `figures/make_pairs_summary_figure.py` |
+| RSA vs number of neurons, shuffle null | `ConvoData/run_podcast_rsa.run_rsa` | `figures/make_podcast_rsa_4panel.py` |
 | Purification check: decoding word properties from X and X̄ | `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py` | same script |
 
 **Expected output.** The printed output is in [`demo/expected_output.txt`](demo/expected_output.txt)
@@ -216,18 +216,18 @@ significance against nulls that shift or shuffle the neural data relative to the
 
 | Option | Response | Model | Command |
 |---|---|---|---|
-| **Poisson, duration interaction ("durint")**, main model in the manuscript | spike counts from 80 ms after word onset to 80 ms after word offset | log μ = b0 + PC·b + c·dur + (PC × dur)·g | `run_podcast_poisson_encoding.py --variant durint --emb semantic:36` (add `--log_dur` for log duration) |
+| **Poisson, duration interaction ("durint")**, main model in the manuscript | spike counts from 80 ms after word onset to 80 ms after word offset | log μ = b0 + PC·b + c·dur + (PC × dur)·g | `encoding/run_podcast_poisson_encoding.py --variant durint --emb semantic:36` (add `--log_dur` for log duration) |
 | Poisson, duration as a predictor | same counts | log μ = b0 + PC·b + c·dur | `--variant durpred` |
 | Poisson, duration as an offset | same counts | log μ = b0 + PC·b + log(dur) | `--variant duroffset` |
 | Poisson, fixed window, no duration term | counts 80–330 ms after onset | log μ = b0 + PC·b | `--variant fixed` |
-| **Gaussian, duration interaction** | firing rates | rate = b0 + PC·b + c·log(dur) + (PC × log dur)·g | `run_gaussian_durint.py --dataset {podcast,convo,jabber} --emb syntax:0` |
-| Gaussian, no duration control (original) | firing rates | rate = b0 + PC·b | `run_podcast_ridge_encoding.py`, `run_all_ridge_encoding.py`, `run_jabberwocky_ridge_encoding.py` |
-| Conversation and Jabberwocky, Poisson | spike counts | durint, or fixed 250 / 500 ms windows | `run_convo_jabber_poisson.py --dataset {convo,jabber} --analysis {durint,fixed250,fixed500} --emb semantic:0` (`--cond {listen,self,other}` for conversation) |
-| Semantic × syntactic interactions (OLS) | firing rates | main effects (top 3 semantic and 3 syntactic PCs), interactions only (their 9 products), or both | `run_podcast_encoding_interaction_ols.py --nPC_int 3` |
+| **Gaussian, duration interaction** | firing rates | rate = b0 + PC·b + c·log(dur) + (PC × log dur)·g | `encoding/run_gaussian_durint.py --dataset {podcast,convo,jabber} --emb syntax:0` |
+| Gaussian, no duration control (original) | firing rates | rate = b0 + PC·b | `encoding/run_podcast_ridge_encoding.py`, `encoding/run_all_ridge_encoding.py`, `encoding/run_jabberwocky_ridge_encoding.py` |
+| Conversation and Jabberwocky, Poisson | spike counts | durint, or fixed 250 / 500 ms windows | `encoding/run_convo_jabber_poisson.py --dataset {convo,jabber} --analysis {durint,fixed250,fixed500} --emb semantic:0` (`--cond {listen,self,other}` for conversation) |
+| Semantic × syntactic interactions (OLS) | firing rates | main effects (top 3 semantic and 3 syntactic PCs), interactions only (their 9 products), or both | `interactions/run_podcast_encoding_interaction_ols.py --nPC_int 3` |
 
 `--emb` takes `type:layer`, where type is `semantic` (X − X̄) or `syntax` (X̄), and the layer is 0
 (lexical) or 36 (compositional) for GPT-2 large. Embedding file paths are set in each script
-(`EMB_FILES` in `run_podcast_poisson_encoding.py`). The durint models are the recommended
+(`EMB_FILES` in `encoding/run_podcast_poisson_encoding.py`). The durint models are the recommended
 default because firing over longer words is otherwise confounded with the embedding. The Poisson
 version models the counts directly. The Gaussian version models firing rates and runs on a CPU. To use these models on new data from Python, call `run_podcast_poisson_encoding.evaluate`
 or `ridge_encoding_core.run_ols_three_models` directly, as `demo/run_demo.py` does.
@@ -235,21 +235,23 @@ or `ridge_encoding_core.run_ols_three_models` directly, as `demo/run_demo.py` do
 ### Reproducing the results in the manuscript
 
 Patient data are not public, so these steps need the original data files. Run from `ConvoData/`
-unless noted. The `.sbatch` files hold the exact commands used on the cluster.
+(for example `python3 -u encoding/run_podcast_poisson_encoding.py ...`) unless noted. The job files in
+`ConvoData/cluster_jobs/` hold the exact commands used on the cluster (submit from `ConvoData/`, for
+example `sbatch cluster_jobs/run_convo_jabber_poisson.sbatch`).
 
 | Result | Scripts (in order) | Figure script |
 |---|---|---|
-| Semantic and syntactic embeddings, podcast | `get_semantic_syntactic_embeddings/batch01_podcast_no_benepar.py`, then CSV conversion and X − X̄ (Section 1); all layers: `embed_podcast_all_layers.py` | `6_figures/make_fig2A_decomposition.py` |
-| Embedding validation (purification check) | `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`, `purification_check_layers.py` | same scripts |
-| Encoding proportions, podcast (lexical and compositional) | `run_podcast_poisson_encoding.py --variant durint --emb {semantic,syntax}:{0,36}` (`rerun_podcast_poisson_durint.sbatch`); Gaussian version: `run_gaussian_durint.py --dataset podcast --emb {semantic,syntax}:{0,36}` | `make_encoding_figures_durint.py` |
-| Encoding, conversation and Jabberwocky | `run_convo_jabber_poisson.py` (`run_convo_jabber_poisson.sbatch`) | `make_encoding_figures_durint.py` |
-| Semantic × syntactic interactions | `run_podcast_encoding_interaction_ols.py`, `run_podcast_interaction_ols_tvalues.py`, `beta_null_permtest_podcast.py`; conversation: `run_convo_encoding_interaction_ols.py` | `make_adj_r2_swarm_podcast*.py`, `make_beta_magnitude_bars*.py`, `make_sankey_m2_m3_tvalues.py` |
-| RSA, podcast and Jabberwocky | `rsa_full_population_permtest.py` (full-population ρ and permutation p), `run_podcast_rsa.py`, `run_jabberwocky_rsa.py` (neuron decimation) | `make_podcast_rsa_4panel.py`, `make_jabberwocky_rsa_4panel.py` |
-| RSA controls | `rsa_position_control.py`, `syntactic_rdm_explained.py`, `rsa_semantic_l0_repeat_paired_test.py` | `plot_syntactic_rdm_explained.py` |
-| MDS examples | `make_podcast_mds_decimation.py --set 4`, `make_gpt_sem_syn_mds.py` | same scripts |
-| Layer robustness (layer 24, all layers) | `run_podcast_layer24_durint.sbatch`, `run_podcast_layers_durint.sbatch`, `run_podcast_rsa_layers.py --layers 24` | `make_layer_sweep_figure.py` |
-| Mixed selectivity (PAIRS) | `pairs_analysis.py`, `pairs_convo_analysis.py`, `pairs_jabberwocky_analysis.py` | `make_pairs_summary_figure.py` |
-| Words vs non-words | `reproduce_fig1d_franch.py`, `word_vs_nonword_duration_control.py`, `decode_word_vs_nonword_franch.py` | `make_word_nonword_psth.py`, `make_word_vs_nonword_figure.py` |
+| Semantic and syntactic embeddings, podcast | `get_semantic_syntactic_embeddings/batch01_podcast_no_benepar.py`, then CSV conversion and X − X̄ (Section 1); all layers: `embeddings/embed_podcast_all_layers.py` | `6_figures/make_fig2A_decomposition.py` |
+| Embedding validation (purification check) | `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`, `embeddings/purification_check_layers.py` | same scripts |
+| Encoding proportions, podcast (lexical and compositional) | `encoding/run_podcast_poisson_encoding.py --variant durint --emb {semantic,syntax}:{0,36}` (`cluster_jobs/rerun_podcast_poisson_durint.sbatch`); Gaussian version: `encoding/run_gaussian_durint.py --dataset podcast --emb {semantic,syntax}:{0,36}` | `figures/make_encoding_figures_durint.py` |
+| Encoding, conversation and Jabberwocky | `encoding/run_convo_jabber_poisson.py` (`cluster_jobs/run_convo_jabber_poisson.sbatch`) | `figures/make_encoding_figures_durint.py` |
+| Semantic × syntactic interactions | `interactions/run_podcast_encoding_interaction_ols.py`, `interactions/run_podcast_interaction_ols_tvalues.py`, `interactions/beta_null_permtest_podcast.py`; conversation: `interactions/run_convo_encoding_interaction_ols.py` | `figures/make_adj_r2_swarm_podcast_semBox_tightzoom.py`, `figures/make_beta_magnitude_bars_dots.py`, `figures/make_sankey_m2_m3_tvalues.py` |
+| RSA, podcast and Jabberwocky | `rsa/rsa_full_population_permtest.py` (full-population ρ and permutation p), `rsa/run_podcast_rsa.py`, `rsa/run_jabberwocky_rsa.py` (neuron decimation) | `figures/make_podcast_rsa_4panel.py`, `figures/make_jabberwocky_rsa_4panel.py` |
+| RSA controls | `rsa/rsa_position_control.py`, `rsa/syntactic_rdm_explained.py`, `rsa/rsa_semantic_l0_repeat_paired_test.py` | `figures/plot_syntactic_rdm_explained.py` |
+| MDS examples | `figures/make_podcast_mds_decimation.py --set 4`, `figures/make_gpt_sem_syn_mds.py` | same scripts |
+| Layer robustness (layer 24, all layers) | `cluster_jobs/run_podcast_layer24_durint.sbatch`, `cluster_jobs/run_podcast_layers_durint.sbatch`, `rsa/run_podcast_rsa_layers.py --layers 24` | `figures/make_layer_sweep_figure.py` |
+| Mixed selectivity (PAIRS) | `pairs/pairs_analysis.py`, `pairs/pairs_convo_analysis.py`, `pairs/pairs_jabberwocky_analysis.py` | `figures/make_pairs_summary_figure.py` |
+| Words vs non-words | `word_nonword/reproduce_fig1d_franch.py`, `word_nonword/word_vs_nonword_duration_control.py`, `word_nonword/decode_word_vs_nonword_franch.py` | `figures/make_word_nonword_psth.py`, `figures/make_word_vs_nonword_figure.py` |
 
 ---
 
@@ -276,9 +278,18 @@ spikes ──► word-locked windows ──► firing rates / spike counts ─�
 | Path | What it holds |
 |---|---|
 | `get_semantic_syntactic_embeddings/` | **Scripts used to get the semantic and syntactic embeddings** (podcast), run in order: `batch01_*.py` (parse, syntax-matched variants, GPT-2-large activations), `batch02_get_csv.ipynb` (to CSV), `batch03_get_emb.m` (semantic = X − X̄), then the check that the embeddings separate syntax from meaning: `batch04_figure3_test_s1_fullX_and_Xbar_layer36.{py,m}` (Caucheteux et al. 2021, Fig. 3) with `build_podcast_fasttext_vectors.py` (its word-vector target) |
-| `ConvoData/` | All main analyses (Python): embeddings for conversation and Jabberwocky, rates and counts, encoding, interactions, RSA, PAIRS, word/non-word, figure scripts |
-| `ConvoData/ridge_encoding_core.py` | Shared core: ridge encoding, OLS three-model interaction test, CV R² |
-| `ConvoData/*.sbatch`, `*.sh` | SLURM job scripts for the cluster runs |
+| `ConvoData/` | All main analyses (Python), one folder per step. Run scripts from `ConvoData/` |
+| `ConvoData/common/` | Shared code: `ridge_encoding_core.py` (ridge encoding, OLS three-model interaction test, CV R²), firing-rate loaders (`spike_rates.py`, `jabberwocky_spike_rates.py`), `venn_scale.py` |
+| `ConvoData/embeddings/` | Embeddings for conversation and Jabberwocky, all-layer podcast embeddings, CSV conversion, purification check at any layer |
+| `ConvoData/neural_data/` | Word windows, spike counts and firing rates |
+| `ConvoData/encoding/` | Single-neuron encoding: Poisson and Gaussian ridge with and without duration control, cross-validated R² |
+| `ConvoData/interactions/` | Semantic × syntactic interaction tests (OLS and ridge), t values, coefficient null tests |
+| `ConvoData/rsa/` | Representational similarity analysis and its controls |
+| `ConvoData/pairs/` | Mixed selectivity (PAIRS) |
+| `ConvoData/word_nonword/` | Word vs non-word (Jabberwocky) responses and decoding |
+| `ConvoData/figures/` | Figure scripts (`make_*.py`, `plot_*.py`); they read saved results |
+| `ConvoData/cluster_jobs/` | SLURM (`.sbatch`) and shell job scripts used for the cluster runs |
+| `ConvoData/convo_paths.py` | Puts the folders above on the Python import path, so scripts can import each other |
 | `1_ANALYSES_encoding_ridge/`, `1_ANALYSES_RSA/` | Original MATLAB versions of encoding and RSA (superseded by the Python ports in `ConvoData/`) |
 | `6_figures/` | Schematic and stimulus figure scripts |
 | `tools/` | Repository utilities (notebook output stripping) |
@@ -302,11 +313,11 @@ each variant.
 | Script | Stimulus |
 |---|---|
 | `get_semantic_syntactic_embeddings/batch01_semantic_syntax5_gpt2large.py`, `get_semantic_syntactic_embeddings/batch01_podcast_no_benepar.py` | Podcast |
-| `ConvoData/run_convo_semantic_syntax_embeddings.py` | Conversation transcripts (per patient) |
-| `ConvoData/run_jabberwocky_embeddings.py`, `run_jabberwocky_fcfd_hybrid.py`, `run_yfx_hybrid_embedding.py`, `rerun_jabberwocky_corrected.py`, `align_jabberwocky_podcast.py` | Jabberwocky (canonical stimulus, patient-specific hybrids, corrected tags) |
-| `ConvoData/embed_podcast_all_layers.py` | Podcast embeddings at every layer (0–36) for the layer sweep |
-| `ConvoData/postprocess_npy_to_csv.py`, `postprocess_jabberwocky_npy_to_csv.py` | Convert to CSV, compute the semantic residual, drop punctuation |
-| `ConvoData/benepar_complexity_metrics.py` | Constituency-parse complexity metrics |
+| `ConvoData/embeddings/run_convo_semantic_syntax_embeddings.py` | Conversation transcripts (per patient) |
+| `ConvoData/embeddings/run_jabberwocky_embeddings.py`, `embeddings/run_jabberwocky_fcfd_hybrid.py`, `embeddings/run_yfx_hybrid_embedding.py`, `embeddings/rerun_jabberwocky_corrected.py`, `embeddings/align_jabberwocky_podcast.py` | Jabberwocky (canonical stimulus, patient-specific hybrids, corrected tags) |
+| `ConvoData/embeddings/embed_podcast_all_layers.py` | Podcast embeddings at every layer (0–36) for the layer sweep |
+| `ConvoData/embeddings/postprocess_npy_to_csv.py`, `embeddings/postprocess_jabberwocky_npy_to_csv.py` | Convert to CSV, compute the semantic residual, drop punctuation |
+| `ConvoData/embeddings/benepar_complexity_metrics.py` | Constituency-parse complexity metrics |
 
 ## 2. Neural data: firing rates and spike counts
 
@@ -318,10 +329,10 @@ Spikes from hippocampal single and multi-units are aligned to word onsets from t
 
 | Script | Purpose |
 |---|---|
-| `ConvoData/build_podcast_counts.py` | Podcast word-locked spike counts (528 units, 16 patients) |
-| `ConvoData/add_yfx_podcast_rates.py` | Podcast rates for one patient after correcting its transcript–spike clock offset |
-| `ConvoData/generate_listen_speak_windows.py`, `spike_rates.py` | Conversation windows (listening vs speaking) and rates |
-| `ConvoData/generate_jabberwocky_windows.py`, `jabberwocky_spike_rates.py`, `build_jabberwocky_pooled_rates.py` | Jabberwocky windows, rates and pooled matrices |
+| `ConvoData/neural_data/build_podcast_counts.py` | Podcast word-locked spike counts (528 units, 16 patients) |
+| `ConvoData/neural_data/add_yfx_podcast_rates.py` | Podcast rates for one patient after correcting its transcript–spike clock offset |
+| `ConvoData/neural_data/generate_listen_speak_windows.py`, `common/spike_rates.py` | Conversation windows (listening vs speaking) and rates |
+| `ConvoData/neural_data/generate_jabberwocky_windows.py`, `common/jabberwocky_spike_rates.py`, `neural_data/build_jabberwocky_pooled_rates.py` | Jabberwocky windows, rates and pooled matrices |
 
 ## 3. Embedding validation (purification check)
 
@@ -331,7 +342,7 @@ Word frequency and fastText word vectors should be decodable from the original b
 the syntactic embedding.
 
 - `get_semantic_syntactic_embeddings/batch04_figure3_test_s1_fullX_and_Xbar_layer36.py`: layer 36.
-- `ConvoData/purification_check_layers.py`: any layer.
+- `ConvoData/embeddings/purification_check_layers.py`: any layer.
 
 ## 4. Single-neuron encoding
 
@@ -340,15 +351,15 @@ For each neuron, firing is regressed on the top principal components of one embe
 
 | Script | Model |
 |---|---|
-| `ConvoData/run_podcast_poisson_encoding.py` | **Main model.** Poisson ridge on spike counts with a duration control (log word duration and PC × log-duration terms, "durint"). Penalized IRLS in PyTorch, cross-validated λ, shuffle and circular-shift nulls |
-| `ConvoData/run_gaussian_durint.py` | Gaussian ridge with the same duration control |
-| `ConvoData/run_convo_jabber_poisson.py` | Poisson durint for conversation (listening, speaking) and Jabberwocky |
-| `ConvoData/run_podcast_poisson_matched.py`, `gaussian_ridge_null_comparison.py` | Model and null comparisons |
-| `ConvoData/run_podcast_ridge_encoding.py`, `run_all_ridge_encoding.py`, `run_jabberwocky_ridge_encoding.py` | Original Gaussian ridge encoding (podcast, conversation, Jabberwocky) |
-| `ConvoData/add_cv_r2_*.py` | Add cross-validated R² to saved results |
+| `ConvoData/encoding/run_podcast_poisson_encoding.py` | **Main model.** Poisson ridge on spike counts with a duration control (log word duration and PC × log-duration terms, "durint"). Penalized IRLS in PyTorch, cross-validated λ, shuffle and circular-shift nulls |
+| `ConvoData/encoding/run_gaussian_durint.py` | Gaussian ridge with the same duration control |
+| `ConvoData/encoding/run_convo_jabber_poisson.py` | Poisson durint for conversation (listening, speaking) and Jabberwocky |
+| `ConvoData/encoding/run_podcast_poisson_matched.py`, `encoding/gaussian_ridge_null_comparison.py` | Model and null comparisons |
+| `ConvoData/encoding/run_podcast_ridge_encoding.py`, `encoding/run_all_ridge_encoding.py`, `encoding/run_jabberwocky_ridge_encoding.py` | Original Gaussian ridge encoding (podcast, conversation, Jabberwocky) |
+| `ConvoData/encoding/add_cv_r2_*.py` | Add cross-validated R² to saved results |
 
 Layer robustness (layer 24 and the full 0–36 sweep) uses the same models through the
-`run_podcast_layer*_durint.sbatch` jobs, plotted by `make_layer_sweep_figure.py`.
+`cluster_jobs/run_podcast_layer*_durint.sbatch` jobs, plotted by `figures/make_layer_sweep_figure.py`.
 
 ## 5. Semantic × syntactic interactions
 
@@ -365,11 +376,11 @@ for each predictor block.
 
 | Script | Purpose |
 |---|---|
-| `ConvoData/ridge_encoding_core.py` (`run_ols_three_models`) | OLS three-model test |
-| `ConvoData/run_podcast_encoding_interaction_ols.py`, `run_convo_encoding_interaction_ols.py` | Podcast and conversation runs |
-| `ConvoData/run_podcast_interaction_ols_tvalues.py` | Coefficient t values and block partial F statistics for each neuron |
-| `ConvoData/beta_null_permtest_podcast.py` | Null-corrected coefficient magnitudes |
-| `ConvoData/run_*_encoding_interaction.py` | Ridge-regularized version of the same test |
+| `ConvoData/common/ridge_encoding_core.py` (`run_ols_three_models`) | OLS three-model test |
+| `ConvoData/interactions/run_podcast_encoding_interaction_ols.py`, `interactions/run_convo_encoding_interaction_ols.py` | Podcast and conversation runs |
+| `ConvoData/interactions/run_podcast_interaction_ols_tvalues.py` | Coefficient t values and block partial F statistics for each neuron |
+| `ConvoData/interactions/beta_null_permtest_podcast.py` | Null-corrected coefficient magnitudes |
+| `ConvoData/interactions/run_*_encoding_interaction.py` | Ridge-regularized version of the same test |
 
 ## 6. Representational similarity analysis (RSA)
 
@@ -378,15 +389,15 @@ neural population (unit-normalized firing-rate vectors), then compared with Spea
 
 | Script | Purpose |
 |---|---|
-| `ConvoData/run_podcast_rsa.py`, `run_jabberwocky_rsa.py` | RSA versus number of neurons (decimation) with a shuffle null |
-| `ConvoData/rsa_full_population_permtest.py` | Full-population permutation test |
-| `ConvoData/run_podcast_rsa_layers.py` | RSA at any GPT-2 layer |
-| `ConvoData/rsa_position_control.py`, `rsa_centering_check.py` | Control for word position in the sentence |
-| `ConvoData/syntactic_rdm_explained.py`, `plot_syntactic_rdm_explained.py` | What organizes each embedding RDM (position, part of speech, relation, word identity) |
-| `ConvoData/rsa_semantic_l0_exclude_repeats.py`, `rsa_semantic_l0_repeat_paired_test.py` | Repeated-word control for the lexical semantic RSA |
-| `ConvoData/rsa_wordlevel_check.py`, `rsa_compare_syntax_semantics.py` | Word-level scalar control; semantic vs syntactic RSA comparison |
-| `ConvoData/rdm_reliability_correction.py`, `compare_rdm_scales.py` | RDM scale and reliability |
-| `ConvoData/make_podcast_mds_decimation.py`, `make_gpt_sem_syn_mds.py`, `make_podcast_mds_lexical.py` | Word-level MDS illustrations (embedding vs neural geometry) |
+| `ConvoData/rsa/run_podcast_rsa.py`, `rsa/run_jabberwocky_rsa.py` | RSA versus number of neurons (decimation) with a shuffle null |
+| `ConvoData/rsa/rsa_full_population_permtest.py` | Full-population permutation test |
+| `ConvoData/rsa/run_podcast_rsa_layers.py` | RSA at any GPT-2 layer |
+| `ConvoData/rsa/rsa_position_control.py`, `rsa/rsa_centering_check.py` | Control for word position in the sentence |
+| `ConvoData/rsa/syntactic_rdm_explained.py`, `figures/plot_syntactic_rdm_explained.py` | What organizes each embedding RDM (position, part of speech, relation, word identity) |
+| `ConvoData/rsa/rsa_semantic_l0_exclude_repeats.py`, `rsa/rsa_semantic_l0_repeat_paired_test.py` | Repeated-word control for the lexical semantic RSA |
+| `ConvoData/rsa/rsa_wordlevel_check.py`, `rsa/rsa_compare_syntax_semantics.py` | Word-level scalar control; semantic vs syntactic RSA comparison |
+| `ConvoData/rsa/rdm_reliability_correction.py`, `rsa/compare_rdm_scales.py` | RDM scale and reliability |
+| `ConvoData/figures/make_podcast_mds_decimation.py`, `figures/make_gpt_sem_syn_mds.py`, `figures/make_podcast_mds_lexical.py` | Word-level MDS illustrations (embedding vs neural geometry) |
 
 ## 7. Mixed selectivity (PAIRS)
 
@@ -394,10 +405,10 @@ Tests whether neurons form separate semantic-only and syntax-only categories or 
 population, using the Projection Angle Index of Response Similarity (Raposo, Kaufman & Churchland,
 2014).
 
-- `ConvoData/pairs_analysis.py`: podcast.
-- `ConvoData/pairs_convo_analysis.py`: conversation.
-- `ConvoData/pairs_jabberwocky_analysis.py`: Jabberwocky.
-- `ConvoData/pairs_decoding_analysis.py`, `pairs_decoding_multipc_analysis.py`: decoding-axis versions.
+- `ConvoData/pairs/pairs_analysis.py`: podcast.
+- `ConvoData/pairs/pairs_convo_analysis.py`: conversation.
+- `ConvoData/pairs/pairs_jabberwocky_analysis.py`: Jabberwocky.
+- `ConvoData/pairs/pairs_decoding_analysis.py`, `pairs/pairs_decoding_multipc_analysis.py`: decoding-axis versions.
 
 ## 8. Words vs non-words
 
@@ -406,21 +417,21 @@ heard both in the same session, following Franch et al. (2026).
 
 | Script | Purpose |
 |---|---|
-| `ConvoData/reproduce_fig1d_franch.py`, `add_yfp_fig1d.py` | Reproduction of the published single-neuron result |
-| `ConvoData/word_vs_nonword_duration_control.py`, `word_nonword_matched_test.py`, `word_nonword_glm_interaction.py`, `word_nonword_fixed_windows.py`, `word_vs_nonword_count_matched.py`, `word_nonword_relaxed_matching.py` | Duration, sample-size and window controls |
-| `ConvoData/word_vs_nonword_no_function.py`, `word_nonword_function_control.py`, `word_nonword_vocab_nonwords.py` | Function-word and vocabulary controls |
-| `ConvoData/word_vs_nonword_drift_null.py`, `word_nonword_rate_baseline.py` | Recording-drift nulls |
-| `ConvoData/decode_word_vs_nonword*.py`, `decode_word_nonword_*.py`, `decode_final_content_vs_nonwords.py`, `decode_collab_methods.py` | Population decoding (linear SVM) |
-| `ConvoData/single_neuron_word_vs_nonword.py`, `find_word_evoked_example_units.py`, `make_word_nonword_psth.py` | Single-neuron tests and PSTHs |
+| `ConvoData/word_nonword/reproduce_fig1d_franch.py`, `word_nonword/add_yfp_fig1d.py` | Reproduction of the published single-neuron result |
+| `ConvoData/word_nonword/word_vs_nonword_duration_control.py`, `word_nonword/word_nonword_matched_test.py`, `word_nonword/word_nonword_glm_interaction.py`, `word_nonword/word_nonword_fixed_windows.py`, `word_nonword/word_vs_nonword_count_matched.py`, `word_nonword/word_nonword_relaxed_matching.py` | Duration, sample-size and window controls |
+| `ConvoData/word_nonword/word_vs_nonword_no_function.py`, `word_nonword/word_nonword_function_control.py`, `word_nonword/word_nonword_vocab_nonwords.py` | Function-word and vocabulary controls |
+| `ConvoData/word_nonword/word_vs_nonword_drift_null.py`, `word_nonword/word_nonword_rate_baseline.py` | Recording-drift nulls |
+| `ConvoData/word_nonword/decode_word_vs_nonword*.py`, `word_nonword/decode_word_nonword_*.py`, `word_nonword/decode_final_content_vs_nonwords.py`, `word_nonword/decode_collab_methods.py` | Population decoding (linear SVM) |
+| `ConvoData/word_nonword/single_neuron_word_vs_nonword.py`, `word_nonword/find_word_evoked_example_units.py`, `figures/make_word_nonword_psth.py` | Single-neuron tests and PSTHs |
 
 ## 9. Figures
 
-Figure scripts are named `make_*.py`. They read saved results and write PDF/PNG/SVG with editable
+Figure scripts are in `ConvoData/figures/` and named `make_*.py`. They read saved results and write PDF/PNG/SVG with editable
 text (TrueType fonts) to a figures folder.
 
 - **Encoding:** pie charts and Venn diagrams of encoding proportions (`make_*encoding_figure*.py`).
-- **Interaction:** adjusted R² strip plots (`make_adj_r2_swarm_*.py`), coefficient magnitudes
-  (`make_beta_*.py`), neuron classification and Sankey diagrams (`make_neuron_classification_bars.py`,
+- **Interaction:** adjusted R² box plots (`make_adj_r2_swarm_podcast_semBox_tightzoom.py`, `make_adj_r2_swarm_convo_semBox_tightzoom.py`, `make_adj_r2_swarm_convo_semBox_row.py`), coefficient magnitudes
+  (`make_beta_*.py`), neuron classification and Sankey diagrams (`figures/make_neuron_classification_bars.py`,
   `make_sankey_*.py`).
 - **RSA:** scaling panels (`make_*_rsa_4panel.py`).
 - **PSTHs:** `make_*_psth*.py`.
